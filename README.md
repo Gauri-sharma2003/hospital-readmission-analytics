@@ -1,96 +1,143 @@
 # 🏥 Hospital Readmission Risk Analytics Platform
 
-> Predict which patients are at risk of 30-day readmission, find root causes, and auto-generate clinical insights using Claude API.
+> End-to-end data analytics pipeline: SQL feature engineering → statistical hypothesis testing → ML risk scoring → business insights
 
-## 🏗️ Architecture
+![Python](https://img.shields.io/badge/Python-3.13-blue)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red)
+![scikit-learn](https://img.shields.io/badge/sklearn-ML_Pipeline-orange)
+![scipy](https://img.shields.io/badge/scipy-Hypothesis_Tests-green)
+
+---
+
+## 📸 Dashboard Preview
+
+![Dashboard Screenshot](assets/dashboard_screenshot.png)
+
+*Interactive Streamlit dashboard with ward filtering, risk scoring, and PDF export*
+
+---
+
+## 🎯 Project Summary
+
+This project tackles **30-day hospital readmission prediction** — a $26B problem in US healthcare. The pipeline demonstrates:
+
+1. **SQL Feature Engineering** — Window functions, CTEs, Z-score outlier detection
+2. **Hypothesis Testing** — Chi-square, t-tests, proportion z-tests proving statistical significance
+3. **ML Risk Scoring** — Logistic Regression (AUC ~0.675) with model comparison (RF, GBM)
+4. **Business Communication** — Executive summary ([KEY_FINDINGS.md](KEY_FINDINGS.md)) + PDF report export
+5. **Interactive Dashboard** — Streamlit with ward filtering
+6. **Bonus: LLM Insights** — Groq-powered structured analysis (optional, requires API key)
+
+---
+
+## 📊 Key Results (on Real Data)
+
+| Metric | Value |
+|--------|-------|
+| Dataset | UCI Diabetes 130-US Hospitals (101,766 records) |
+| Model AUC-ROC | 0.675 |
+| 5-Fold CV AUC | 0.662 ± 0.001 |
+| Chi-Square (Ward) | p < 0.001 ✅ |
+| T-Test (LOS) | p < 0.001 ✅ |
+
+> Note: Published benchmarks on this dataset achieve 0.60–0.72 AUC. Our result is competitive.
+
+---
+
+## 🗂️ Project Structure
 
 ```
-┌────────────────────┐     ┌──────────────────────┐     ┌─────────────────────┐
-│ Synthetic Data Gen │────▶│  SQLite Database     │────▶│  SQL Feature Eng    │
-│ (1000 patients,    │     │  (patients,          │     │  (Window functions, │
-│  3000 admissions)  │     │   admissions,        │     │   CTEs, Z-scores)   │
-└────────────────────┘     │   diagnoses, labs)   │     └─────────────────────┘
-                           └──────────────────────┘              │
-                                                    ┌────────────┼────────────┐
-                                                    ▼                         ▼
-                                         ┌──────────────────┐    ┌───────────────────┐
-                                         │ Risk Model       │    │ LLM Insight Engine │
-                                         │ (LogisticReg)    │    │ (Claude API)       │
-                                         └──────────────────┘    └───────────────────┘
-                                                    │                         │
-                                                    └────────────┬────────────┘
-                                                                 ▼
-                                                    ┌───────────────────────┐
-                                                    │  Streamlit Dashboard  │
-                                                    │  + PDF Report         │
-                                                    └───────────────────────┘
-```
-
-## 📁 Project Structure
-
-```
-hospital-readmission-analytics/
-├── app.py                       ← Entry point (streamlit run app.py)
-├── .env                         ← Your Claude API key
-├── .env.example                 ← Template for environment variables
-├── .gitignore
-├── requirements.txt
-├── README.md
-│
-├── config/
-│   ├── __init__.py
-│   └── settings.py              ← Central config (thresholds, model name)
-│
+├── app.py                    # Streamlit dashboard (entry point)
+├── KEY_FINDINGS.md           # Executive summary for stakeholders
 ├── src/
-│   ├── __init__.py
-│   ├── generate_data.py         ← Step 1: Generate synthetic hospital data
-│   ├── sql_queries.py           ← Step 2: All SQL (CTEs, window functions)
-│   ├── risk_model.py            ← Step 3: Logistic regression risk scoring
-│   ├── llm_insights.py          ← Step 4: Claude API clinical insights
-│   └── pdf_report.py            ← Step 5: Downloadable PDF report
-│
-└── data/
-    └── hospital.db              ← Generated SQLite database (after Step 1)
+│   ├── load_real_data.py     # Downloads & transforms UCI dataset (101K records)
+│   ├── sql_queries.py        # Feature engineering (CTEs, window functions, Z-scores)
+│   ├── risk_model.py         # LogReg + model comparison
+│   ├── hypothesis_tests.py   # Chi-square, t-test, proportion z-test
+│   ├── llm_insights.py       # Groq LLM insights (bonus — optional)
+│   └── pdf_report.py         # PDF clinical report generator
+├── notebooks/
+│   └── eda.ipynb             # Rich EDA with business narrative & data quality audit
+├── tests/
+│   └── test_pipeline.py      # Unit tests (pytest)
+├── config/
+│   └── settings.py           # Central configuration
+├── data/
+│   └── hospital.db           # SQLite (from real UCI data — gitignored)
+├── requirements.txt          # Lean dependencies (12 packages)
+├── .gitignore
+└── .streamlit/config.toml
 ```
 
-## 🚀 Quick Start (3 commands)
+---
+
+## 🚀 Quick Start
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
+# Install dependencies
+pip install streamlit pandas plotly scikit-learn scipy fpdf2 groq python-dotenv ucimlrepo
 
-# 2. Generate hospital data (creates data/hospital.db)
-python src/generate_data.py
+# Load REAL hospital data (UCI Diabetes 130-US Hospitals, 101K records)
+python src/load_real_data.py
 
-# 3. Run the dashboard
+# Run dashboard
 streamlit run app.py
+
+# Run tests
+python -m pytest tests/ -v
 ```
 
-## 🔑 Setup API Key
+---
 
-1. Get a free Claude API key from https://console.anthropic.com/
-2. Open `.env` and replace the placeholder with your key
-3. Or paste it directly in the sidebar when running the app
+## 🔑 API Setup
 
-## 🎯 What This Project Demonstrates
+Get a **free** Groq API key from [console.groq.com/keys](https://console.groq.com/keys) and add to `.env`:
 
-| Skill | How It's Shown |
-|-------|---------------|
-| **SQL (Advanced)** | Window functions (LAG, PARTITION BY, ROWS BETWEEN), CTEs, Z-scores, date math |
-| **Python** | pandas, scikit-learn, structured code with proper packages |
-| **Statistics** | Logistic regression, outlier detection, feature engineering |
-| **LLM Integration** | Claude API with structured JSON output, self-healing parser |
-| **Dashboard** | Streamlit with KPIs, charts, drill-downs, filters |
-| **Business Thinking** | Healthcare domain, RCA framework, actionable recommendations |
-| **Production Quality** | Error handling, config management, PDF reports |
+```
+GROQ_API_KEY=your_key_here
+```
 
-## 💬 Interview Pitch (60 seconds)
+---
 
-> "I built a hospital readmission analytics platform that identifies which patients are at highest risk of returning within 30 days. The core is a SQL feature engineering layer using window functions to compute prior admission history, length of stay, and abnormal lab rates per patient. On top of that I layered a logistic regression risk model (chosen over XGBoost for clinical explainability), a Streamlit dashboard with drill-down RCA, and a Claude API engine that auto-generates structured clinical recommendations by ward."
+## 💡 Technical Highlights
 
-## 📝 Resume Bullets
+### Why Logistic Regression over XGBoost?
+In healthcare, **explainability > marginal accuracy**. Clinicians need to understand *why* a patient is flagged high-risk. LogReg provides interpretable coefficients while achieving competitive AUC (0.675 vs GBM's 0.671 on this dataset).
 
-- Built a hospital readmission analytics platform using SQL window functions (LAG, PARTITION BY, ROWS BETWEEN) across 3,000+ admissions to engineer 8 patient risk features
-- Identified ICU and Cardiology as statistical outliers (Z-score > 1.5) with readmission rates 2× hospital average
-- Integrated Claude API for auto-generated clinical insight reports (JSON-contracted output), reducing manual reporting time from 4 hours to 60 seconds
-- Deployed live Streamlit dashboard with RCA drill-down capability
+### Statistical Rigor
+Every finding is backed by hypothesis tests (p < 0.05). This separates data science from dashboard building.
+
+### Feature Engineering
+- `is_icu` — Binary flag for high-acuity wards
+- `is_emergency` — Emergency admission indicator
+- `abnormal_lab_pct` — Proportion of out-of-range lab values
+- `prior_admissions` — Patient history complexity
+
+---
+
+## ⚠️ Limitations & Next Steps
+
+### Honest Limitations
+- **Lab values are proxy features** — UCI dataset provides procedure counts, not raw lab results. We derive `abnormal_lab_pct` from available flags.
+- **Timestamps are synthetic** — Temporal trend analysis is illustrative; real seasonality patterns cannot be validated.
+- **Scope limited to diabetic patients** — This is NOT a general readmission model. Findings apply to the diabetic subpopulation only.
+- **AUC of 0.675 is realistic, not impressive** — Readmission depends heavily on post-discharge factors (medication adherence, social support, follow-up attendance) that no hospital dataset captures. Published benchmarks on this dataset range 0.60–0.72.
+- **No causal claims** — All findings are associative. We cannot say ICU *causes* readmission; sicker patients go to ICU AND get readmitted.
+
+### What I Would Do With More Time
+1. **Feature engineering** — Add medication change count, discharge disposition, number of procedures (all available in UCI data)
+2. **SHAP explanations** — Individual patient-level "why was this person flagged?"
+3. **Threshold optimization** — Currently using default 0.5; optimize for hospital's cost ratio (false negative is more expensive)
+4. **External validation** — Test on MIMIC-III to assess generalizability
+5. **Deploy as REST API** — Flask/FastAPI endpoint for EHR integration
+
+---
+
+## 👤 Author
+
+Built as a portfolio project demonstrating junior data analyst competencies:
+- **SQL proficiency** — Window functions, CTEs, Z-score outlier detection
+- **Statistical thinking** — Hypothesis testing with proper interpretation
+- **Data quality rigor** — Documented cleaning decisions with justification
+- **Business communication** — Executive summary translating stats → actions
+- **ML fundamentals** — Train/test split, cross-validation, model comparison

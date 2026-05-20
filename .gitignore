@@ -7,4 +7,7 @@ venv/
 .idea/
 Thumbs.db
 .DS_Store
+data/hospital.db
+.pytest_cache/
+.streamlit/secrets.toml
 *.pdf
